@@ -67,5 +67,49 @@ La préemption est visible dans le journal de n2 : devenu maître, il redevient 
 
 ![Préemption vue depuis n2](captures/09-preemption.png)
 
+## Réponses aux questions du TP
+
+**Mission 1. Un client configuré sur n1 est-il protégé par l'existence de n2 ?**
+Non : son adresse de publication est celle de n1, donc si n1 tombe, rien ne le redirige vers n2.
+
+**Mission 3.1. Quel élément a fait perdre la VIP à n1 ?**
+Le `vrrp_script chk_oreade`, suivi par `track_script` : après deux échecs de `/health`, `weight -60` abaisse la priorité de n1.
+
+**Pourquoi 90 est-il insuffisant, et que se passerait-il avec `weight -20` ?**
+150 − 60 = 90 est inférieur à la priorité de n2 (100), qui devient maître. Avec -20, n1 resterait à 130 : il garderait la VIP alors que nginx est arrêté, et le service serait coupé.
+
+**Mission 3.2. Pourquoi les deux coupures n'ont-elles pas la même durée ?**
+Avec nginx arrêté (environ 7 s), la sonde doit d'abord échouer deux fois (`interval 2`, `fall 2`) avant l'élection. Courant coupé (environ 3 s), seule compte l'absence d'annonces VRRP, soit environ `advert_int × 3`.
+
+**Quel problème pose le retour de n1, et quelle est la contre-mesure ?**
+La préemption : n1 reprend la VIP, ce qui provoque un second basculement inutile. La contre-mesure est `nopreempt`, avec `state BACKUP` sur les deux nœuds.
+
+**Bonus (non exécuté, réponse théorique). Qu'apporte la répartition, et quel point unique de défaillance introduit-elle ?**
+Elle fait travailler les deux nœuds à la fois. Le répartiteur sur adm devient le point unique de défaillance.
+
+## Directives de configuration
+
+### nginx
+| Directive | Rôle |
+|---|---|
+| `listen 80 default_server` | écoute sur le port 80 et sert de site par défaut |
+| `server_name _` | n'impose aucun nom d'hôte particulier |
+| `root` / `index` | dossier des fichiers et page d'accueil |
+| `add_header X-Served-By $hostname always` | indique dans la réponse quel nœud a servi |
+| `location /health` | point de santé qui répond `200 ok` (`return`, `default_type text/plain`) |
+| `access_log off` | n'enregistre pas les sondes dans les journaux |
+| `location /uploads/` avec `autoindex on` | affiche la liste des fichiers déposés |
+
+### keepalived (compléments au tableau de la mission 2)
+| Directive | Rôle |
+|---|---|
+| `enable_script_security` / `script_user root` | exécute la sonde avec un utilisateur défini et refuse un script modifiable par un non-root |
+| `router_id` | nom du nœud dans les journaux |
+| `script` | chemin de la sonde |
+| `interval 2` / `timeout 3` | fréquence de la sonde et durée maximale d'un essai |
+| `state` | rôle au démarrage (`MASTER` ou `BACKUP`) |
+| `interface enp0s8` | carte réseau qui échange les annonces |
+| `virtual_ipaddress` | la VIP ajoutée à la carte du maître |
+
 ## Conclusion
 La VIP masque la panne d'un serveur en quelques secondes, mais elle ne réplique pas les données, n'a pas de quorum et ne relance pas le service. Ces points forment le cahier des charges du cluster du TP2.
