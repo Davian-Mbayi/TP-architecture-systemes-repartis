@@ -1,0 +1,20 @@
+TP1 - Mission 1
+
+$ curl -s http://n1/ | grep -o 'Servi par.*'
+Servi par : <strong>n1</strong></p>
+
+$ curl -s http://n2/ | grep -o 'Servi par.*'
+Servi par : <strong>n2</strong></p>
+
+$ curl -sD- -o /dev/null http://n1/health
+HTTP/1.1 200 OK
+Server: nginx/1.22.1
+Date: Mon, 14 Dec 2026 11:28:48 GMT
+Content-Type: text/plain
+Content-Length: 3
+Connection: keep-alive
+X-Served-By: n1
+
+Question : un client configure sur n1 est-il protege par l'existence de n2 ?
+Non : son adresse de publication est celle de n1, donc si n1 tombe il continue
+d'interroger n1 et rien ne le redirige vers n2, meme si n2 rend le meme service.
