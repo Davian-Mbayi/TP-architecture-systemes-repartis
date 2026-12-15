@@ -1,0 +1,55 @@
+TP2 - Mission 2 : ressources et propriétés
+
+root@n1:~# pcs resource config oreade_web
+Group: oreade_web
+  Resource: oreade_vip (class=ocf provider=heartbeat type=IPaddr2)
+    Attributes: oreade_vip-instance_attributes
+      cidr_netmask=24
+      ip=192.168.56.100
+      nic=enp0s8
+    Operations:
+      monitor: oreade_vip-monitor-interval-10s
+        interval=10s
+        timeout=20s
+      start: oreade_vip-start-interval-0s
+        interval=0s
+        timeout=20s
+      stop: oreade_vip-stop-interval-0s
+        interval=0s
+        timeout=20s
+  Resource: oreade_nginx (class=systemd type=nginx)
+    Meta Attributes: oreade_nginx-meta_attributes
+      failure-timeout=120s
+      migration-threshold=2
+    Operations:
+      monitor: oreade_nginx-monitor-interval-15s
+        interval=15s
+        timeout=30s
+      start: oreade_nginx-start-interval-0s
+        interval=0s
+        timeout=60s
+      stop: oreade_nginx-stop-interval-0s
+        interval=0s
+        timeout=60s
+
+root@n1:~# pcs property config
+Cluster Properties:
+ cluster-infrastructure: corosync
+ cluster-name: oreade-ha
+ dc-version: 2.1.5-a3f44794f94
+ have-watchdog: false
+ no-quorum-policy: ignore
+ stonith-enabled: false
+
+root@n1:~# pcs constraint --full
+Location Constraints:
+Ordering Constraints:
+Colocation Constraints:
+Ticket Constraints:
+
+Justification des réglages
+- stonith-enabled=false : choix de lab (pas de fencing disponible sous VirtualBox). Interdit en production : sans fencing, un nœud injoignable n'est pas garanti arrêté.
+- no-quorum-policy=ignore : seul réglage utilisable à deux nœuds sans fencing ; expose au split-brain.
+- resource-stickiness=100 (valeur par défaut des ressources) : le service ne bouge pas sans raison.
+- migration-threshold=2 / failure-timeout=120s : deux échecs de nginx déplacent le groupe, le compteur expire après 2 minutes.
+- Aucune contrainte explicite : c'est le groupe qui impose l'ordre et la colocation.

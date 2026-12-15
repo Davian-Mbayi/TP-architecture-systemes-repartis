@@ -1,0 +1,37 @@
+TP2 - Mission 3.3 : journal de n1 après la coupure de courant de n2 (15:02:55)
+
+root@n1:~# journalctl -u corosync -u pacemaker --since '15:02:30' --until '15:03:30' --no-pager | grep -iE 'lost|fenc|stonith|quorum|token|n2'
+déc. 15 15:02:56 n1 corosync[3616]:   [TOTEM ] Token has not been received in 2250 ms
+déc. 15 15:02:57 n1 corosync[3616]:   [TOTEM ] A processor failed, forming new configuration: token timed out (3000ms), waiting 3600ms for consensus.
+déc. 15 15:03:01 n1 corosync[3616]:   [QUORUM] Sync members[1]: 1
+déc. 15 15:03:01 n1 corosync[3616]:   [QUORUM] Sync left[1]: 2
+déc. 15 15:03:01 n1 corosync[3616]:   [QUORUM] Members[1]: 1
+déc. 15 15:03:01 n1 pacemaker-based[3628]:  notice: Node n2 state is now lost
+déc. 15 15:03:01 n1 pacemaker-based[3628]:  notice: Purged 1 peer with id=2 and/or uname=n2 from the membership cache
+déc. 15 15:03:01 n1 pacemaker-fenced[3629]:  notice: Node n2 state is now lost
+déc. 15 15:03:01 n1 pacemaker-attrd[3631]:  notice: Lost attribute writer n2
+déc. 15 15:03:01 n1 pacemaker-fenced[3629]:  notice: Purged 1 peer with id=2 and/or uname=n2 from the membership cache
+déc. 15 15:03:01 n1 pacemaker-attrd[3631]:  notice: Node n2 state is now lost
+déc. 15 15:03:01 n1 pacemaker-attrd[3631]:  notice: Removing all n2 attributes for peer loss
+déc. 15 15:03:01 n1 pacemaker-attrd[3631]:  notice: Purged 1 peer with id=2 and/or uname=n2 from the membership cache
+déc. 15 15:03:01 n1 pacemaker-controld[3633]:  notice: Node n2 state is now lost
+déc. 15 15:03:01 n1 pacemaker-controld[3633]:  warning: Stonith/shutdown of node n2 was not expected
+déc. 15 15:03:01 n1 pacemaker-controld[3633]:  warning: Stonith/shutdown of node n2 was not expected
+déc. 15 15:03:01 n1 pacemaker-schedulerd[3632]:  notice: On loss of quorum: Ignore
+
+root@n1:~# pcs status    (n2 éteint, 15:04:01)
+Node List:
+  * Online: [ n1 ]
+  * OFFLINE: [ n2 ]
+
+Full List of Resources:
+  * Resource Group: oreade_web:
+    * oreade_vip        (ocf:heartbeat:IPaddr2):         Started n1
+    * oreade_nginx      (systemd:nginx):         Started n1
+
+Lecture
+- 15:02:56 : n1 n'a plus reçu le jeton Corosync depuis 2250 ms.
+- 15:02:57 : jeton expiré (token 3000 ms), puis 3600 ms d'attente de consensus.
+- 15:03:01 : n1 forme un nouveau groupe à un seul membre ; Pacemaker déclare n2 "lost".
+- "On loss of quorum: Ignore" : c'est no-quorum-policy=ignore qui laisse n1 agir seul.
+- "Stonith/shutdown of node n2 was not expected" : sans fencing, Pacemaker ne confirme pas que n2 est arrêté, il le suppose.
