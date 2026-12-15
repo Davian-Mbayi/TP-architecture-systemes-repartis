@@ -85,5 +85,3 @@ La signature était visible dans `ip addr` : la VIP de keepalived n'a pas de `br
 - **Contrôles plus fréquents** : `monitor interval=15s` coûte jusqu'à 15 s de détection.
 - **Supervision et alertes**, et tests de bascule réguliers.
 
-## Mission bonus
-Non réalisée.

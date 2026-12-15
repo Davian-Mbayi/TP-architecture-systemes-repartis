@@ -84,7 +84,7 @@ Avec nginx arrêté (environ 7 s), la sonde doit d'abord échouer deux fois (`in
 **Quel problème pose le retour de n1, et quelle est la contre-mesure ?**
 La préemption : n1 reprend la VIP, ce qui provoque un second basculement inutile. La contre-mesure est `nopreempt`, avec `state BACKUP` sur les deux nœuds.
 
-**Bonus (non exécuté, réponse théorique). Qu'apporte la répartition, et quel point unique de défaillance introduit-elle ?**
+**Qu'apporte la répartition, et quel point unique de défaillance introduit-elle ?**
 Elle fait travailler les deux nœuds à la fois. Le répartiteur sur adm devient le point unique de défaillance.
 
 ## Directives de configuration
