@@ -1,0 +1,35 @@
+TP3 - Mission 1 : inventaire et premier contact
+
+oreade@adm:~/oreade-infra$ ansible-inventory --graph
+@all:
+  |--@ungrouped:
+  |--@web:
+  |  |--n1
+  |  |--n2
+  |--@cluster:
+  |  |--n1
+  |  |--n2
+
+oreade@adm:~/oreade-infra$ ansible web -m ping
+n2 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+n1 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+
+oreade@adm:~/oreade-infra$ ansible cluster -a 'crm_node -l'
+n1 | CHANGED | rc=0 >>
+1 n1 member
+2 n2 member
+n2 | CHANGED | rc=0 >>
+1 n1 member
+2 n2 member
