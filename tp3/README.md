@@ -69,7 +69,3 @@ Le rôle installe nginx, dépose la page, la configuration du site et `worker_co
 Deux commits dans le dépôt Ansible : l'état de référence v1.0, puis la mise à jour 1.1.
 
 ![git log](captures/10-git-log.png)
-
-## Non traité
-
-Le bonus (ansible-vault et détection de dérive) n'a pas été réalisé.
