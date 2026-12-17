@@ -58,7 +58,7 @@ Le rôle installe nginx, dépose la page, la configuration du site et `worker_co
 | Playbook | `failed=0` sur n1 et n2 |
 | État final | VIP en `X-App-Version: 1.1`, les deux nœuds en 1.1, aucun standby, aucune contrainte |
 
-**Limite.** La coupure n'est pas nulle : environ 10 s au total, soit plus que les 2,5 s mesurées au TP2 pour un `standby` seul. Je n'ai pas investigué la cause. Avec un cluster actif/passif, une bascule coupe forcément un instant ; une coupure nulle demanderait deux nœuds actifs derrière un répartiteur de charge. Détails dans [tp3-rolling-resultats.md](tp3-rolling-resultats.md).
+**Limite.** La coupure n'est pas nulle : environ 10 s au total, soit plus que les 2,5 s mesurées au TP2 pour un `standby` seul. Détails dans [tp3-rolling-resultats.md](tp3-rolling-resultats.md).
 
 ![récapitulatif du playbook](captures/07-rolling-recap.png)
 ![mesures](captures/08-mesures-rolling.png)
